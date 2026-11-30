@@ -33,5 +33,26 @@ def frontier(out="frontier.png", extra=None):
     plt.close(fig)
 
 
+def cascades(out="cascades.png"):
+    f = ROOT / "docs" / "cascades.json"
+    if not f.exists():
+        return
+    C = json.loads(f.read_text())
+    cols = {"Llama-2-7B → GPT-3.5": "#2a9d8f", "Llama-2-70B → GPT-3.5": "#8e7dbe", "GPT-3.5 → GPT-4": "#e76f51",
+            "Llama-2-7B → GPT-3.5 → GPT-4": "#f4a261"}
+
+    def extra(ax):
+        for name, pts in C["chains"].items():
+            ax.plot([p["test"]["cost_per_1k"] for p in pts], [100 * p["test"]["hallucination"] for p in pts], "-", lw=2,
+                    color=cols[name], label=f"cascade {name} (lexical-risk threshold)")
+        r = C["random"]["Llama-2-7B → GPT-3.5"]
+        ax.plot([p["cost_per_1k"] for p in r], [100 * p["hallucination"] for p in r], ":", lw=2, color="#2a9d8f",
+                label="Llama-2-7B → GPT-3.5, escalating at random")
+        ax.legend(frameon=False, fontsize=8, loc="upper right")
+
+    frontier(out, extra)
+
+
 if __name__ == "__main__":
     frontier()
+    cascades()

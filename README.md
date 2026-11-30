@@ -6,7 +6,7 @@ any policy can be read off real labels: no LLM judge, no simulation.**
 
 ![frontier](docs/frontier.png)
 
-**Status: v0.1, single models vs a perfect router.**
+**Status: v0.2, cascades with a real detector (they lose to just using GPT-3.5).**
 
 ## Setup
 
@@ -45,4 +45,39 @@ on 3%).
 pip install -e ".[dev]"
 python -m cascade.evaluate     # first run tokenises everything (~40 s), cached in docs/table_*.json
 python -m cascade.viz
+```
+
+## v0.2: a cascade with a real, free signal
+
+The textbook cascade: answer with a cheap model, check the answer, escalate to a stronger model only if the check fails. The check
+here is **lexical risk**, the share of the answer's content words that appear nowhere in the prompt, which beat NLI cross-encoders in
+[25-hallucination-check](https://github.com/PRIBINKBENNY/25-hallucination-check) and costs nothing. Its AUROC on the train answers
+is 0.69–0.79 depending on the model. Thresholds are swept on train; curves are reported on test ([`cascades.py`](cascade/cascades.py)).
+
+![cascades](docs/cascades.png)
+
+| policy (test) | escalated | cost / 1k | hallucinated |
+|---|---|---|---|
+| always GPT-3.5 | — | $1.25 | **10.2%** |
+| Llama-2-70B → GPT-3.5, threshold at train median | 55% | $1.43 | 14.9% |
+| Llama-2-70B → GPT-3.5, cheaper threshold | 35% | $1.21 | 21.6% |
+| Llama-2-7B → GPT-3.5 | 39% | $0.69 | 30.7% |
+| Llama-2-7B → GPT-3.5, escalating **at random** | 40% | $0.59 | 34.9% |
+| Llama-2-7B → GPT-3.5, escalating **at random** | 50% | $0.71 | 30.7% |
+| GPT-3.5 → GPT-4 | 36% | $11.93 | 8.9% |
+
+* **No cascade beats "always GPT-3.5".** At GPT-3.5's own price ($1.21–1.25), the best cascade serves **21.6%** hallucinated answers
+  against 10.2%. Every curve stays above GPT-3.5's point.
+* **The detector beats chance per escalation, but barely per dollar.** Escalating 39% of Llama-2-7B answers by lexical risk gives 30.7%
+  hallucinated vs ~35% for a random 40%. But the answers it flags tend to come with long prompts, which are expensive to re-run:
+  at a *matched budget* random escalation reaches the same 30.7% ($0.71 vs $0.69), and at $0.95 the detector is ahead by only 2 points
+  (21.6% vs 23.6%). Compare policies at equal cost, not at equal escalation rate.
+* **The cheap model's cost isn't the problem, its error rate is.** Llama-2-7B costs 12% of GPT-3.5, so a cascade pays almost nothing
+  extra; but it starts from 50% hallucinated, and a weak detector lets most of those through.
+* **Escalating to GPT-4 is money for nothing here:** GPT-3.5 → GPT-4 spends up to 22× more and moves the hallucination rate from 10.2%
+  to 8.9–9.3%. The detector can't find the prompts where GPT-4 would do better, because they barely exist (v0.1: the two fail on
+  mostly different prompts, but GPT-4 alone is only 1 point better).
+
+```bash
+python -m cascade.cascades && python -m cascade.viz
 ```
