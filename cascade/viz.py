@@ -53,6 +53,31 @@ def cascades(out="cascades.png"):
     frontier(out, extra)
 
 
+def needed(out="needed.png"):
+    f = ROOT / "docs" / "needed.json"
+    if not f.exists():
+        return
+    N = json.loads(f.read_text())
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    cols = ["#2a9d8f", "#8e7dbe", "#e76f51"]
+    for (name, res), c in zip(N["results"].items(), cols):
+        xs = [float(k) for k in res]
+        ax.plot(xs, [100 * v["best_at_gpt35_budget"] for v in res.values()], "-o", color=c, label=f"cascade {name}")
+    g = 100 * N["gpt35"]["hallucination"]
+    ax.axhline(g, color="#264653", ls="--", lw=1.5)
+    ax.text(0.6, g - 1.6, f"always GPT-3.5 ({g:.1f}%, same budget)", fontsize=8.5, color="#264653")
+    ax.axvspan(0.69, 0.79, color="#fde2e4", zorder=0)
+    ax.text(0.695, 24.5, "real lexical-risk\ndetector\n(AUROC 0.69-0.79)", fontsize=8, color="#9d0208")
+    ax.set(xlabel="detector AUROC (synthetic detectors of controlled quality)",
+           ylabel="best hallucination rate at GPT-3.5's cost (%)", ylim=(4, 28))
+    ax.legend(frameon=False, fontsize=8.5, loc="upper right")
+    ax.set_title("How good must the hallucination detector be for a cascade to pay off?", loc="left", weight="bold")
+    fig.tight_layout()
+    fig.savefig(ROOT / "docs" / out, dpi=110, facecolor="white")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     frontier()
     cascades()
+    needed()

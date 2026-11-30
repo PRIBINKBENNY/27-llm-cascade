@@ -6,7 +6,7 @@ any policy can be read off real labels: no LLM judge, no simulation.**
 
 ![frontier](docs/frontier.png)
 
-**Status: v0.2, cascades with a real detector (they lose to just using GPT-3.5).**
+**Status: v0.3, how good must the detector be? (AUROC ≈ 0.85–0.9 just to break even.)**
 
 ## Setup
 
@@ -80,4 +80,48 @@ is 0.69–0.79 depending on the model. Thresholds are swept on train; curves are
 
 ```bash
 python -m cascade.cascades && python -m cascade.viz
+```
+
+## v0.3: how good must the detector be?
+
+Replace the real detector with synthetic ones of controlled quality: score = d · hallucinated + N(0, 1), which has AUROC = Φ(d/√2).
+For each AUROC, sweep the threshold and take the lowest hallucination rate any cascade reaches **at no more than GPT-3.5's cost**
+(averaged over 20 noise draws; [`needed.py`](cascade/needed.py)).
+
+![needed](docs/needed.png)
+
+| detector AUROC | Llama-2-7B → GPT-3.5 | Llama-2-70B → GPT-3.5 | 7B → 70B → GPT-3.5 |
+|---|---|---|---|
+| 0.70 (≈ the real lexical detector) | 12.3% | 21.3% | 21.3% |
+| 0.80 | 11.0% | 18.4% | 16.6% |
+| 0.85 | 10.3% | 16.5% | 13.7% |
+| 0.90 | **9.6%** | 14.5% | 11.5% |
+| 0.95 | 9.0% | 11.9% | **8.6%** |
+| 0.99 | 8.2% | 9.1% | **6.3%** |
+| *always GPT-3.5* | *10.2%* | | |
+
+(Sanity check: the real lexical detector's best point at that budget is **14.2%** for Llama-2-7B → GPT-3.5, between the synthetic
+AUROC-0.6 and 0.7 rows. It does a bit worse than its AUROC suggests because, unlike synthetic noise, its flags fall on long prompts
+that cost more to escalate, as seen in v0.2.)
+
+* **Break-even needs AUROC ≈ 0.85–0.9.** Below that, a cascade at GPT-3.5's price serves *more* hallucinations than GPT-3.5 alone.
+  The best detector from 25-hallucination-check reaches ~0.70 on these answers; the NLI cross-encoders do worse.
+* **Even a near-perfect detector buys little with two stages:** at AUROC 0.99, Llama-2-7B → GPT-3.5 gets to 8.2% from 10.2%. Once a
+  bad answer is caught, it's handed to GPT-3.5, which still hallucinates on 10% of prompts, and many of those are the same hard prompts.
+* **Longer cascades only pay off with excellent detectors.** The three-stage chain is the worst option at AUROC 0.7 and the best at
+  0.95+: every extra stage is another chance to wrongly accept a bad answer.
+* **The practical lesson:** before building a cascade, measure your detector's AUROC on *your* traffic. If it isn't comfortably above
+  0.9, the strongest reasonably priced model alone is the better deal. Here that's GPT-3.5, at 1/21 of GPT-4's price and within one
+  point of its hallucination rate.
+
+## Iterations
+
+| version | change | headline |
+|---|---|---|
+| v0.1 | RAGTruth as a 6-model routing benchmark, static frontier, oracle | GPT-3.5 ≈ GPT-4 at 1/21 the price; a perfect router: 1.6% at 1/19 of GPT-4's cost |
+| v0.2 | lexical-risk cascades vs random escalation, thresholds from train | no cascade beats GPT-3.5 alone; per dollar the detector ≈ random |
+| v0.3 | synthetic detectors of controlled AUROC | break-even needs AUROC ≈ 0.85–0.9; the real one is ~0.7 |
+
+```bash
+python -m cascade.needed && python -m cascade.viz    # ~10 s
 ```

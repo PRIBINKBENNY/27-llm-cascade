@@ -1,6 +1,6 @@
 [project]
 name = "llm-cascade"
-version = "0.2.0"
+version = "0.3.0"
 description = "Routing between six LLMs on RAGTruth's human-labelled answers: cost vs hallucination for static choices, cascades and routers"
 requires-python = ">=3.10"
 dependencies = ["numpy", "pandas", "transformers>=4.45", "huggingface_hub"]
