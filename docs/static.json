@@ -1,0 +1,92 @@
+{
+ "static": {
+  "Mistral-7B": {
+   "cost_per_1k": 0.1476288888888889,
+   "hallucination": 0.5577777777777778
+  },
+  "Llama-2-7B": {
+   "cost_per_1k": 0.1533902222222222,
+   "hallucination": 0.5022222222222222
+  },
+  "Llama-2-13B": {
+   "cost_per_1k": 0.23145799999999994,
+   "hallucination": 0.46
+  },
+  "Llama-2-70B": {
+   "cost_per_1k": 0.682372,
+   "hallucination": 0.38
+  },
+  "GPT-3.5": {
+   "cost_per_1k": 1.2478611111111113,
+   "hallucination": 0.10222222222222223
+  },
+  "GPT-4": {
+   "cost_per_1k": 26.456466666666667,
+   "hallucination": 0.09333333333333334
+  }
+ },
+ "per_task": {
+  "Mistral-7B": {
+   "QA": 0.20666666666666667,
+   "Summary": 0.5733333333333334,
+   "Data2txt": 0.8933333333333333
+  },
+  "Llama-2-7B": {
+   "QA": 0.3466666666666667,
+   "Summary": 0.34,
+   "Data2txt": 0.82
+  },
+  "Llama-2-13B": {
+   "QA": 0.24,
+   "Summary": 0.22,
+   "Data2txt": 0.92
+  },
+  "Llama-2-70B": {
+   "QA": 0.23333333333333334,
+   "Summary": 0.16,
+   "Data2txt": 0.7466666666666667
+  },
+  "GPT-3.5": {
+   "QA": 0.03333333333333333,
+   "Summary": 0.02666666666666667,
+   "Data2txt": 0.24666666666666667
+  },
+  "GPT-4": {
+   "QA": 0.006666666666666667,
+   "Summary": 0.04,
+   "Data2txt": 0.23333333333333334
+  }
+ },
+ "oracle": {
+  "cost_per_1k": 1.3919175555555554,
+  "hallucination": 0.015555555555555555
+ },
+ "oracle_served": {
+  "Llama-2-7B": 142,
+  "Llama-2-70B": 31,
+  "Mistral-7B": 167,
+  "Llama-2-13B": 29,
+  "GPT-3.5": 67,
+  "GPT-4": 14
+ },
+ "all_six_hallucinate": 0.015555555555555555,
+ "p_fail_given_fail": {
+  "P(Mistral-7B fails | Llama-2-7B fails)": 0.6504424778761062,
+  "P(Mistral-7B fails | Llama-2-13B fails)": 0.7391304347826086,
+  "P(Mistral-7B fails | Llama-2-70B fails)": 0.7251461988304093,
+  "P(Mistral-7B fails | GPT-3.5 fails)": 0.8260869565217391,
+  "P(Mistral-7B fails | GPT-4 fails)": 0.8095238095238095,
+  "P(Llama-2-7B fails | Llama-2-13B fails)": 0.7004830917874396,
+  "P(Llama-2-7B fails | Llama-2-70B fails)": 0.7076023391812866,
+  "P(Llama-2-7B fails | GPT-3.5 fails)": 0.7608695652173914,
+  "P(Llama-2-7B fails | GPT-4 fails)": 0.7619047619047619,
+  "P(Llama-2-13B fails | Llama-2-70B fails)": 0.7543859649122807,
+  "P(Llama-2-13B fails | GPT-3.5 fails)": 0.9130434782608695,
+  "P(Llama-2-13B fails | GPT-4 fails)": 0.8333333333333334,
+  "P(Llama-2-70B fails | GPT-3.5 fails)": 0.6521739130434783,
+  "P(Llama-2-70B fails | GPT-4 fails)": 0.6666666666666666,
+  "P(GPT-3.5 fails | GPT-4 fails)": 0.23809523809523808
+ },
+ "p_gpt4_fails_given_gpt35_fails": 0.21739130434782608,
+ "p_gpt35_fails_given_gpt4_fails": 0.23809523809523808
+}
